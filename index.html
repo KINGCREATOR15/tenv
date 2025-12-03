@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday — Tanvi</title>
+
+  <meta name="description" content="A small interactive Happy Birthday message generator for Tanvi.">
+  <meta name="theme-color" content="#7c5cff">
+  <link rel="icon" href="favicon.ico">
+  <!-- Open Graph -->
+  <meta property="og:title" content="Happy Birthday — Tanvi">
+  <meta property="og:description" content="Generate a heartfelt birthday message for Tanvi.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./social-preview.png">
+
+  <style>
+    :root{ --bg:#f6f9ff; --card:#ffffff; --accent:#7c5cff; --muted:#67718a }
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial; background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%);margin:0;padding:32px;display:flex;align-items:center;justify-content:center;min-height:100vh}
+    .card{background:var(--card);border-radius:16px;box-shadow:0 8px 30px rgba(20,20,50,0.08);padding:28px;max-width:920px;width:100%;display:grid;grid-template-columns:1fr 360px;gap:20px}
+    h1{font-size:28px;margin:0 0 6px}
+    p.lead{color:var(--muted);margin:0 0 18px}
+
+    .preview{border-radius:12px;border:1px dashed rgba(120,120,160,0.08);padding:18px;background:linear-gradient(180deg,rgba(124,92,255,0.03),transparent)}
+    .banner{background:linear-gradient(90deg,var(--accent),#a67bff);color:white;padding:18px;border-radius:10px;margin-bottom:14px}
+    .banner h2{margin:0;font-size:20px}
+    .banner p{margin:4px 0 0;font-size:13px;opacity:.95}
+
+    .controls{display:flex;flex-direction:column;gap:12px}
+    label{font-size:13px;color:var(--muted)}
+    input[type="text"], select, textarea{padding:10px 12px;border-radius:8px;border:1px solid #e6e9f2;outline:none;font-size:14px}
+    textarea{min-height:120px}
+    .btn{background:var(--accent);color:white;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn.secondary{background:#4b5563}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* ensure buttons accept clicks even if something else tries to block pointer events */
+    .btn { pointer-events: auto !important; position: relative; z-index: 50; cursor: pointer; }
+    /* ensure focus outline for accessibility */
+    .btn:focus { outline:3px solid rgba(124,92,255,0.18); outline-offset:2px; }
+
+    /* responsive */
+    @media (max-width:900px){.card{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <section class="preview">
+      <div class="banner" aria-hidden="true">
+        <h2>Happy Birthday, Tanvi 🎉</h2>
+        <p>From Tanvi — with lots of love</p>
+      </div>
+
+      <div id="messageArea">
+        <h1 id="title">A special birthday wish</h1>
+        <p class="lead" id="subtitle">Wishing you a day filled with laughter, surprises, and tiny moments that become big memories.</p>
+
+        <div style="margin-top:18px">
+          <strong>Message preview:</strong>
+          <div id="previewText" aria-live="polite" style="margin-top:8px;padding:12px;border-radius:8px;background:#fbfbff;border:1px solid #f0f2ff">
+            Dear Tanvi,<br><br>Wishing you the happiest birthday — may the year ahead be your best yet!<br><br>— Tanvi
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <aside style="padding-left:6px">
+      <div class="controls">
+        <div>
+          <label for="recipient">Recipient name</label>
+          <input id="recipient" type="text" value="Tanvi" />
+        </div>
+
+        <div>
+          <label for="sender">Sender name</label>
+          <input id="sender" type="text" value="Tanvi" />
+        </div>
+
+        <div>
+          <label for="tone">Tone / Section</label>
+          <select id="tone" aria-label="Tone or style">
+            <option value="warm">Warm & heartfelt</option>
+            <option value="funny">Funny & playful</option>
+            <option value="formal">Formal</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="custom">Custom message (optional)</label>
+          <textarea id="custom" placeholder="Add a short custom line..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="btn" id="generate" aria-label="Generate preview">Generate preview</button>
+          <button type="button" class="btn secondary" id="copy" aria-label="Copy text">Copy text</button>
+          <button type="button" class="btn" id="download" aria-label="Download message">Download</button>
+        </div>
+
+        <div class="small">Once happy, download or deploy these files to your hosting (Render, Netlify, Vercel, etc.).</div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // Grab elements
+    const recipientEl = document.getElementById('recipient');
+    const senderEl = document.getElementById('sender');
+    const toneEl = document.getElementById('tone');
+    const customEl = document.getElementById('custom');
+    const previewEl = document.getElementById('previewText');
+    const titleEl = document.getElementById('title');
+    const subtitleEl = document.getElementById('subtitle');
+
+    // Build message text
+    function makeMessage() {
+      const r = (''+recipientEl.value).trim() || 'Tanvi';
+      const s = (''+senderEl.value).trim() || 'Tanvi';
+      const tone = toneEl.value;
+      const custom = customEl.value.trim();
+
+      let opening = `Dear ${r},`;
+      let body = '';
+      if (tone === 'warm') body = `Wishing you a beautiful birthday filled with love, joy, and the perfect little surprises that make life sweet.`;
+      if (tone === 'funny') body = `Hope your cake is as sweet as you — and your presents don't involve socks.`;
+      if (tone === 'formal') body = `Please accept my warmest wishes on your birthday. May the coming year bring you success and fulfillment.`;
+
+      if (custom) body += `\n\n${custom}`;
+
+      const closing = `\n\n— ${s}`;
+
+      return `${opening}\n\n${body}${closing}`;
+    }
+
+    // Render to preview area
+    function render() {
+      try {
+        const msg = makeMessage();
+        previewEl.innerHTML = msg.replace(/\n/g,'<br>');
+        titleEl.textContent = `A special birthday wish for ${recipientEl.value || 'Tanvi'}`;
+        subtitleEl.textContent = 'Generated in the "' + toneEl.options[toneEl.selectedIndex].text + '" style.';
+      } catch (err) {
+        console.error('Render error:', err);
+        alert('An error occurred while rendering. Check the console for details: ' + (err && err.message));
+      }
+    }
+
+    // Copy to clipboard
+    async function copyText() {
+      try {
+        await navigator.clipboard.writeText(makeMessage());
+        alert('Message copied to clipboard');
+      } catch (err) {
+        console.error('Copy error:', err);
+        alert('Could not copy — select and copy manually. Check console for details.');
+      }
+    }
+
+    // Download as text file
+    function downloadText() {
+      try {
+        const blob = new Blob([makeMessage()], {type:'text/plain'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'tanvi-birthday.txt'; document.body.appendChild(a); a.click();
+        a.remove(); URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error('Download error:', err);
+        alert('Could not download the file. Check console for details.');
+      }
+    }
+
+    // Attach listeners and inline fallbacks
+    document.getElementById('generate').addEventListener('click', render);
+    document.getElementById('copy').addEventListener('click', copyText);
+    document.getElementById('download').addEventListener('click', downloadText);
+
+    document.getElementById('generate').setAttribute('onclick', 'try{render()}catch(e){alert("Render error: "+e.message)}');
+    document.getElementById('copy').setAttribute('onclick', 'try{copyText()}catch(e){alert("Copy error: "+e.message)}');
+    document.getElementById('download').setAttribute('onclick', 'try{downloadText()}catch(e){alert("Download error: "+e.message)}');
+
+    // Initial render
+    try { render(); } catch(e){ console.error('Initial render failed:', e); }
+  </script>
+</body>
+</html>
